@@ -11,24 +11,33 @@ if (!cached) {
 }
 
 const connectDB = async () => {
-    if (cached.conn) {
+    if (cached.conn && mongoose.connection.readyState === 1) {
         return cached.conn;
     }
 
+    if (!process.env.MONGO_URI) {
+        throw new Error("MONGO_URI is not defined in environment variables");
+    }
+
     if (!cached.promise) {
-        cached.promise = mongoose.connect(process.env.MONGO_URI)
-            .then((mongooseInstance) => {
-                console.log("MongoDB connected successfully");
-                return mongooseInstance;
-            })
-            .catch((error) => {
-                cached.promise = null;
-                console.error("MongoDB connection failed:", error.message);
-                throw error;
-            });
+        cached.promise = mongoose.connect(process.env.MONGO_URI, {
+            serverSelectionTimeoutMS: 10000
+        })
+        .then((mongooseInstance) => {
+            console.log("MongoDB connected successfully");
+            return mongooseInstance;
+        })
+        .catch((error) => {
+            cached.promise = null;
+            cached.conn = null;
+
+            console.error("MongoDB connection failed:", error.message);
+            throw error;
+        });
     }
 
     cached.conn = await cached.promise;
+
     return cached.conn;
 };
 

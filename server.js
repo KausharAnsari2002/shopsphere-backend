@@ -5,13 +5,9 @@ const connectDB = require("./config/db");
 const path = require("path");
 const cors = require("cors");
 
-const app = express();
-
-// Load environment variables
 dotenv.config();
 
-// Database connection
-connectDB();
+const app = express();
 
 // Import Routes
 const authRoutes = require("./routes/authRoutes");
@@ -26,7 +22,11 @@ const adminAnalyticsRoutes = require("./routes/adminAnalyticsRoutes");
 
 // Middleware
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: [
+        "http://localhost:5173",
+        process.env.FRONTEND_URL
+    ].filter(Boolean),
+    credentials: true
 }));
 
 app.use(express.json());
@@ -35,6 +35,21 @@ app.use(express.urlencoded({ extended: true }));
 // Static Files
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/images", express.static(path.join(__dirname, "public", "images")));
+
+// Connect MongoDB before handling API requests
+app.use("/api", async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("Database connection error:", error.message);
+
+        res.status(500).json({
+            message: "Database connection failed",
+            error: error.message
+        });
+    }
+});
 
 // API Routes
 app.use("/api/auth", authRoutes);
