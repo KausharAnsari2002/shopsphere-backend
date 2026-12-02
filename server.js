@@ -57,6 +57,11 @@ app.get("/", (req, res) => {
 // Server
 const PORT = process.env.PORT || 8080;
 
-app.listen(PORT, () => {
-    console.log(`ShopSphere server running on port ${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`ShopSphere server running on port ${PORT}`);
+    });
+}
+
+// Export Express app for Vercel
+module.exports = app;
