@@ -4,11 +4,12 @@ const router = express.Router();
 
 const {
     registerUser,
-    loginUser
+    loginUser,registerUserAdmin
 } = require("../controllers/authController");
 
 // Register Route
 router.post("/register", registerUser);
+router.post("/register-admin", registerUserAdmin);
 
 // Login Route
 router.post("/login", loginUser);
