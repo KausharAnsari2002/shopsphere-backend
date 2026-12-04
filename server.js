@@ -21,11 +21,10 @@ const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const adminAnalyticsRoutes = require("./routes/adminAnalyticsRoutes");
 
 // Middleware
+const cors = require("cors");
+
 app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        process.env.FRONTEND_URL
-    ].filter(Boolean),
+    origin: "https://shop-sphere-sigma-six.vercel.app",
     credentials: true
 }));
 
