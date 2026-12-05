@@ -20,7 +20,7 @@ const userRoutes = require("./routes/userRoutes");
 const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const adminAnalyticsRoutes = require("./routes/adminAnalyticsRoutes");
 
-// Allowed Frontend URLs
+// Frontend URLs
 const allowedOrigins = [
     "https://shop-sphere-sigma-six.vercel.app",
     "https://shop-sphere-kaushar.vercel.app",
@@ -42,11 +42,8 @@ const corsOptions = {
     allowedHeaders: ["Content-Type", "Authorization"]
 };
 
-// CORS must run before database middleware and routes
+// CORS Middleware
 app.use(cors(corsOptions));
-
-// Handle preflight requests
-app.options("*", cors(corsOptions));
 
 // Body Parsers
 app.use(express.json());
@@ -56,13 +53,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/images", express.static(path.join(__dirname, "public", "images")));
 
-// Database Connection for API Requests
+// Database Connection
 app.use("/api", async (req, res, next) => {
     try {
         await connectDB();
         next();
     } catch (error) {
-        console.error("Database connection error:", error.message);
+        console.error("Database connection error:", error);
 
         return res.status(500).json({
             success: false,
@@ -71,25 +68,13 @@ app.use("/api", async (req, res, next) => {
     }
 });
 
-// Authentication Routes
+// API Routes
 app.use("/api/auth", authRoutes);
-
-// Product Routes
 app.use("/api/products", productRoutes);
-
-// Category Routes
 app.use("/api/categories", categoryRoutes);
-
-// Cart Routes
 app.use("/api/cart", cartRoutes);
-
-// Order Routes
 app.use("/api/orders", orderRoutes);
-
-// Payment Routes
 app.use("/api/payments", paymentRoutes);
-
-// User Routes
 app.use("/api/users", userRoutes);
 
 // Admin Routes
@@ -98,7 +83,10 @@ app.use("/api/admin/analytics", adminAnalyticsRoutes);
 
 // Home Route
 app.get("/", (req, res) => {
-    res.status(200).send("Welcome to ShopSphere API!");
+    res.status(200).json({
+        success: true,
+        message: "Welcome to ShopSphere API!"
+    });
 });
 
 // 404 Handler
@@ -111,7 +99,11 @@ app.use((req, res) => {
 
 // Error Handler
 app.use((err, req, res, next) => {
-    console.error("Server Error:", err.message);
+    console.error("Server Error:", err);
+
+    if (res.headersSent) {
+        return next(err);
+    }
 
     res.status(err.message === "Not allowed by CORS" ? 403 : 500).json({
         success: false,
