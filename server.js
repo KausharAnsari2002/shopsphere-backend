@@ -24,7 +24,7 @@ const adminAnalyticsRoutes = require("./routes/adminAnalyticsRoutes");
 
 
 app.use(cors({
-    origin: "https://shop-sphere-sigma-six.vercel.app",
+    origin: process.env.FRONTEND_URL,
     credentials: true
 }));
 
