@@ -20,27 +20,35 @@ const userRoutes = require("./routes/userRoutes");
 const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const adminAnalyticsRoutes = require("./routes/adminAnalyticsRoutes");
 
-// Middleware
-
-
+// Allowed Frontend URLs
 const allowedOrigins = [
+    "https://shop-sphere-sigma-six.vercel.app",
     "https://shop-sphere-kaushar.vercel.app",
     "https://shop-sphere-o2oi.vercel.app"
 ];
 
-app.use(cors({
+// CORS Configuration
+const corsOptions = {
     origin: function (origin, callback) {
         if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error("CORS blocked: " + origin));
+            return callback(null, true);
         }
+
+        console.log("Blocked CORS origin:", origin);
+        return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
-}));
+};
 
+// CORS must run before database middleware and routes
+app.use(cors(corsOptions));
+
+// Handle preflight requests
+app.options("*", cors(corsOptions));
+
+// Body Parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -48,7 +56,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/images", express.static(path.join(__dirname, "public", "images")));
 
-// Connect MongoDB before handling API requests
+// Database Connection for API Requests
 app.use("/api", async (req, res, next) => {
     try {
         await connectDB();
@@ -56,20 +64,32 @@ app.use("/api", async (req, res, next) => {
     } catch (error) {
         console.error("Database connection error:", error.message);
 
-        res.status(500).json({
-            message: "Database connection failed",
-            error: error.message
+        return res.status(500).json({
+            success: false,
+            message: "Database connection failed"
         });
     }
 });
 
-// API Routes
+// Authentication Routes
 app.use("/api/auth", authRoutes);
+
+// Product Routes
 app.use("/api/products", productRoutes);
+
+// Category Routes
 app.use("/api/categories", categoryRoutes);
+
+// Cart Routes
 app.use("/api/cart", cartRoutes);
+
+// Order Routes
 app.use("/api/orders", orderRoutes);
+
+// Payment Routes
 app.use("/api/payments", paymentRoutes);
+
+// User Routes
 app.use("/api/users", userRoutes);
 
 // Admin Routes
@@ -78,10 +98,28 @@ app.use("/api/admin/analytics", adminAnalyticsRoutes);
 
 // Home Route
 app.get("/", (req, res) => {
-    res.send("Welcome to ShopSphere API!");
+    res.status(200).send("Welcome to ShopSphere API!");
 });
 
-// Server
+// 404 Handler
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API route not found"
+    });
+});
+
+// Error Handler
+app.use((err, req, res, next) => {
+    console.error("Server Error:", err.message);
+
+    res.status(err.message === "Not allowed by CORS" ? 403 : 500).json({
+        success: false,
+        message: err.message || "Internal Server Error"
+    });
+});
+
+// Local Server
 const PORT = process.env.PORT || 8080;
 
 if (require.main === module) {
@@ -90,5 +128,5 @@ if (require.main === module) {
     });
 }
 
-// Export Express app for Vercel
+// Vercel Export
 module.exports = app;
