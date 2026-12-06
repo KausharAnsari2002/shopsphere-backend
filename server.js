@@ -20,11 +20,9 @@ const userRoutes = require("./routes/userRoutes");
 const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const adminAnalyticsRoutes = require("./routes/adminAnalyticsRoutes");
 
-// Frontend URLs
+// Frontend URL
 const allowedOrigins = [
-    "https://shop-sphere-sigma-six.vercel.app",
-    "https://shop-sphere-kaushar.vercel.app",
-    "https://shop-sphere-o2oi.vercel.app"
+    "https://shop-sphere-992a.vercel.app"
 ];
 
 // CORS Configuration
